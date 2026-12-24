@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Post preview</title><style>body{font:16px/1.5 system-ui,sans-serif;margin:20vh auto;max-width:32ch;padding:0 20px;color:#333}</style></head><body><p id="m">Opening the post</p><script>
+(async()=>{const m=document.getElementById('m'),h=/[#&]k=([\w-]+)/.exec(location.hash);let k=h&&h[1];
+try{if(k)localStorage.setItem('post-key',k);else k=localStorage.getItem('post-key')}catch(e){}
+if(!k){m.textContent='This link is missing its last part. Please open the full link you were sent.';return}
+try{const r=await fetch('post.bin',{cache:'no-cache'});if(!r.ok)throw 0;const b=new Uint8Array(await r.arrayBuffer());
+const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
+const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+const t=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)));
+document.open();document.write(t);document.close()}catch(e){m.textContent='The post could not be opened. Please check that you have the full link.'}})()
+</script></body></html>
